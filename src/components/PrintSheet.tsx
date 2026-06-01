@@ -5,22 +5,26 @@ import {
   fmtEuro,
   fmtKm,
   pauschaleProTag,
-  type Settings,
+  type Period,
+  type PersonProfil,
   type Trip,
 } from "@/lib/pendler";
 
 interface Props {
   trips: Trip[];
-  settings: Settings;
+  profile: PersonProfil[];
+  period: Period;
 }
 
 // Die für das Finanzamt optimierte, druckbare Aufstellung.
-export default function PrintSheet({ trips, settings }: Props) {
-  const s = berechneSumme(trips);
-  const sortiert = [...trips].sort((a, b) => a.datum.localeCompare(b.datum));
-  const zeitraumVon = sortiert[0]?.datum;
-  const zeitraumBis = sortiert[sortiert.length - 1]?.datum;
-  const jahr = (zeitraumBis ?? settings.startDatum).slice(0, 4);
+// Eine gemeinsame Tabelle (Spalte „Person") mit Teilsummen je Person.
+export default function PrintSheet({ trips, profile, period }: Props) {
+  const sortiert = [...trips].sort(
+    (a, b) => a.datum.localeCompare(b.datum) || a.personId.localeCompare(b.personId)
+  );
+  const gesamt = berechneSumme(trips);
+  const jahr = (period.endDatum || period.startDatum).slice(0, 4);
+  const nameVon = (id: string) => profile.find((p) => p.id === id)?.name ?? id;
 
   return (
     <div className="print-sheet mx-auto max-w-[820px] bg-card p-8 text-sm text-foreground">
@@ -32,27 +36,27 @@ export default function PrintSheet({ trips, settings }: Props) {
           Entfernungspauschale {jahr} (§ 9 Abs. 1 Satz 3 Nr. 4 EStG)
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-1">
-          <div>
-            <span className="text-muted-foreground">Name: </span>
-            <span className="font-medium">{settings.name || "—"}</span>
-          </div>
-          <div>
-            <span className="text-muted-foreground">Zeitraum: </span>
-            <span className="font-medium">
-              {zeitraumVon ? fmtDatum(zeitraumVon) : "—"}
-              {" – "}
-              {zeitraumBis ? fmtDatum(zeitraumBis) : "—"}
-            </span>
-          </div>
-          <div>
-            <span className="text-muted-foreground">Wohnung: </span>
-            <span className="font-medium">{settings.vonAdresse || "—"}</span>
-          </div>
-          <div>
-            <span className="text-muted-foreground">Tätigkeitsstätte: </span>
-            <span className="font-medium">{settings.nachAdresse || "—"}</span>
-          </div>
+        <div className="mt-3">
+          <span className="text-muted-foreground">Zeitraum: </span>
+          <span className="font-medium">
+            {fmtDatum(period.startDatum)} – {fmtDatum(period.endDatum)}
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-4">
+          {profile.map((p) => (
+            <div key={p.id} className="rounded border border-border p-2 text-[12px]">
+              <div className="font-semibold">{p.name}</div>
+              <div>
+                <span className="text-muted-foreground">Wohnung: </span>
+                {p.vonAdresse || "—"}
+              </div>
+              <div>
+                <span className="text-muted-foreground">Tätigkeitsstätte: </span>
+                {p.nachAdresse || "—"}
+              </div>
+            </div>
+          ))}
         </div>
       </header>
 
@@ -60,13 +64,13 @@ export default function PrintSheet({ trips, settings }: Props) {
         <thead>
           <tr className="border-b-2 border-foreground/70 text-left">
             <th className="py-1 pr-2">Nr.</th>
+            <th className="py-1 pr-2">Person</th>
             <th className="py-1 pr-2">Datum</th>
             <th className="py-1 pr-2">Von</th>
             <th className="py-1 pr-2">Nach</th>
-            <th className="py-1 pr-2 text-right">Einf. Entf. (km)</th>
+            <th className="py-1 pr-2 text-right">Einf. (km)</th>
             <th className="py-1 pr-2 text-right">Gefahren (km)</th>
             <th className="py-1 pr-2 text-right">Fahrzeit</th>
-            <th className="py-1 pr-2">Verkehrsmittel</th>
             <th className="py-1 pr-0 text-right">Pauschale</th>
           </tr>
         </thead>
@@ -74,6 +78,7 @@ export default function PrintSheet({ trips, settings }: Props) {
           {sortiert.map((t, i) => (
             <tr key={t.id} className="border-b border-border">
               <td className="py-1 pr-2 tabular-nums">{i + 1}</td>
+              <td className="py-1 pr-2">{nameVon(t.personId)}</td>
               <td className="py-1 pr-2 whitespace-nowrap">{fmtDatum(t.datum)}</td>
               <td className="py-1 pr-2">{t.von}</td>
               <td className="py-1 pr-2">{t.nach}</td>
@@ -82,7 +87,6 @@ export default function PrintSheet({ trips, settings }: Props) {
               <td className="py-1 pr-2 text-right tabular-nums whitespace-nowrap">
                 {fmtDauer(t.fahrzeitMin)}
               </td>
-              <td className="py-1 pr-2">{t.verkehrsmittel}</td>
               <td className="py-1 pr-0 text-right tabular-nums">
                 {fmtEuro(pauschaleProTag(t.einfacheKm))}
               </td>
@@ -97,22 +101,44 @@ export default function PrintSheet({ trips, settings }: Props) {
           )}
         </tbody>
         <tfoot>
-          <tr className="border-t-2 border-foreground/70 font-semibold">
-            <td className="py-2 pr-2" colSpan={4}>
-              Summe ({s.arbeitstage} Arbeitstage)
+          {profile.map((p) => {
+            const s = berechneSumme(trips.filter((t) => t.personId === p.id));
+            if (s.arbeitstage === 0) return null;
+            return (
+              <tr key={p.id} className="border-t border-foreground/40 font-medium">
+                <td className="py-1.5 pr-2" colSpan={5}>
+                  Summe {p.name} ({s.arbeitstage} Arbeitstage)
+                </td>
+                <td className="py-1.5 pr-2 text-right tabular-nums">
+                  {fmtKm(s.summeEinfacheKm)}
+                </td>
+                <td className="py-1.5 pr-2 text-right tabular-nums">
+                  {fmtKm(s.summeGefahreneKm)}
+                </td>
+                <td className="py-1.5 pr-2 text-right tabular-nums whitespace-nowrap">
+                  {fmtDauer(s.summeFahrzeitMin)}
+                </td>
+                <td className="py-1.5 pr-0 text-right tabular-nums">
+                  {fmtEuro(s.pauschale)}
+                </td>
+              </tr>
+            );
+          })}
+          <tr className="border-t-2 border-foreground/70 font-bold">
+            <td className="py-2 pr-2" colSpan={5}>
+              Gesamt ({gesamt.arbeitstage} Arbeitstage)
             </td>
             <td className="py-2 pr-2 text-right tabular-nums">
-              {fmtKm(s.summeEinfacheKm)}
+              {fmtKm(gesamt.summeEinfacheKm)}
             </td>
             <td className="py-2 pr-2 text-right tabular-nums">
-              {fmtKm(s.summeGefahreneKm)}
+              {fmtKm(gesamt.summeGefahreneKm)}
             </td>
             <td className="py-2 pr-2 text-right tabular-nums whitespace-nowrap">
-              {fmtDauer(s.summeFahrzeitMin)}
+              {fmtDauer(gesamt.summeFahrzeitMin)}
             </td>
-            <td className="py-2 pr-2" />
             <td className="py-2 pr-0 text-right tabular-nums">
-              {fmtEuro(s.pauschale)}
+              {fmtEuro(gesamt.pauschale)}
             </td>
           </tr>
         </tfoot>

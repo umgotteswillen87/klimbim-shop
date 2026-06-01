@@ -1,32 +1,72 @@
-import type { Settings, Trip } from "./pendler";
+import type { Period, PersonProfil, Trip } from "./pendler";
 import { heuteISO } from "./pendler";
 
-const SETTINGS_KEY = "pendler.settings.v1";
-const TRIPS_KEY = "pendler.trips.v1";
+const PROFILE_KEY = "pendler.profile.v2";
+const PERIOD_KEY = "pendler.period.v2";
+const TRIPS_KEY = "pendler.trips.v2";
 
-export const defaultSettings: Settings = {
-  name: "",
-  vonAdresse: "",
-  nachAdresse: "",
-  einfacheKm: 0,
-  fahrzeitMin: 0,
-  verkehrsmittel: "Pkw",
+// Standard-Profile mit den hinterlegten Wohnadressen.
+// Die GPS-Koordinaten sind Näherungswerte – über „Position übernehmen"
+// kann jede Person ihren Wohnort exakt setzen.
+export const defaultProfile: PersonProfil[] = [
+  {
+    id: "marcus",
+    name: "Marcus",
+    vonAdresse: "Fliederhof 1, 04347 Leipzig",
+    nachAdresse: "",
+    einfacheKm: 0,
+    fahrzeitMin: 0,
+    verkehrsmittel: "Pkw",
+    lat: 51.359,
+    lng: 12.421,
+  },
+  {
+    id: "steff",
+    name: "Steff",
+    vonAdresse: "Hildebrandstr. 45c, 04277 Leipzig",
+    nachAdresse: "",
+    einfacheKm: 0,
+    fahrzeitMin: 0,
+    verkehrsmittel: "Pkw",
+    lat: 51.3095,
+    lng: 12.384,
+  },
+];
+
+export const defaultPeriod: Period = {
   startDatum: "2026-05-12",
   endDatum: "2026-07-31",
 };
 
-export function ladeSettings(): Settings {
+export function ladeProfile(): PersonProfil[] {
   try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return { ...defaultSettings };
-    return { ...defaultSettings, ...JSON.parse(raw) };
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return defaultProfile.map((p) => ({ ...p }));
+    const arr = JSON.parse(raw) as PersonProfil[];
+    if (!Array.isArray(arr) || arr.length === 0)
+      return defaultProfile.map((p) => ({ ...p }));
+    return arr;
   } catch {
-    return { ...defaultSettings };
+    return defaultProfile.map((p) => ({ ...p }));
   }
 }
 
-export function speichereSettings(s: Settings) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+export function speichereProfile(p: PersonProfil[]) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+}
+
+export function ladePeriod(): Period {
+  try {
+    const raw = localStorage.getItem(PERIOD_KEY);
+    if (!raw) return { ...defaultPeriod };
+    return { ...defaultPeriod, ...JSON.parse(raw) };
+  } catch {
+    return { ...defaultPeriod };
+  }
+}
+
+export function speicherePeriod(p: Period) {
+  localStorage.setItem(PERIOD_KEY, JSON.stringify(p));
 }
 
 export function ladeTrips(): Trip[] {
@@ -34,7 +74,12 @@ export function ladeTrips(): Trip[] {
     const raw = localStorage.getItem(TRIPS_KEY);
     if (!raw) return [];
     const arr = JSON.parse(raw) as Trip[];
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    // Sicherstellen, dass jeder Trip einer Person zugeordnet ist
+    return arr.map((t) => ({
+      ...t,
+      personId: t.personId || defaultProfile[0].id,
+    }));
   } catch {
     return [];
   }
@@ -48,16 +93,21 @@ export function neueId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function tripAusSettings(s: Settings, datum: string = heuteISO()): Trip {
+export function tripAusProfil(
+  p: PersonProfil,
+  datum: string = heuteISO()
+): Trip {
   return {
     id: neueId(),
+    personId: p.id,
     datum,
-    von: s.vonAdresse,
-    nach: s.nachAdresse,
-    einfacheKm: s.einfacheKm,
-    gefahreneKm: Math.round(s.einfacheKm * 2 * 10) / 10,
-    fahrzeitMin: s.fahrzeitMin,
-    verkehrsmittel: s.verkehrsmittel,
+    von: p.vonAdresse,
+    nach: p.nachAdresse,
+    einfacheKm: p.einfacheKm,
+    gefahreneKm: Math.round(p.einfacheKm * 2 * 10) / 10,
+    fahrzeitMin: p.fahrzeitMin,
+    verkehrsmittel: p.verkehrsmittel,
+    quelle: "manuell",
     notiz: "",
   };
 }

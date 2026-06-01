@@ -6,17 +6,23 @@ ausdrucken oder als PDF speichern kannst.
 
 ## Was die App kann
 
-- **Tägliche Fahrten erfassen**: Datum, Von/Nach, einfache Entfernung (km),
+- **Zwei Profile** (Marcus &amp; Steff) mit je eigener Wohnadresse, Tätigkeitsstätte,
+  Entfernung und Fahrzeit – alles in **einer** gemeinsamen Aufstellung.
+- **GPS-Fahrtaufzeichnung**: Vor dem Losfahren „Fahrt starten" – die App erkennt am
+  Startort automatisch, ob es Marcus (Fliederhof) oder Steff (Hildebrandstr.) ist,
+  und misst Strecke und Zeit live. App während der Fahrt geöffnet lassen.
+- **Tägliche Fahrten erfassen**: Person, Datum, Von/Nach, einfache Entfernung (km),
   tatsächlich gefahrene km, Fahrzeit und Verkehrsmittel.
-- **Arbeitstage automatisch erzeugen**: Ab deinem ersten Arbeitstag (z. B. 12.05.)
-  bis heute werden alle Werktage (Mo–Fr) mit deinen Standardangaben angelegt.
+- **Arbeitstage automatisch erzeugen**: Im festen Zeitraum (Standard 12.05.–31.07.2026)
+  werden alle Werktage (Mo–Fr) für die gewählte Person angelegt.
   Nicht gearbeitete Tage (Urlaub, Krankheit, Feiertage) löschst du einfach heraus.
 - **Pendlerpauschale-Berechnung** nach aktuellem Recht:
   - 0,30 € je km für die ersten 20 km der einfachen Entfernung
   - 0,38 € je km ab dem 21. km
   - jeweils pro Arbeitstag
-- **Druckansicht fürs Finanzamt**: sauberes A4-Layout mit Kopfdaten, Tabelle,
-  Summen und Unterschriftszeile (Drucken → „Als PDF speichern").
+- **Druckansicht fürs Finanzamt**: ein gemeinsames A4-PDF mit gemischter Tabelle
+  (Spalte „Person"), **Teilsummen je Person** und Gesamtsumme inkl.
+  Unterschriftszeile (Drucken → „Als PDF speichern").
 - **Export/Import**: CSV (für Excel) und JSON-Backup.
 - **Datenschutz**: Alle Daten bleiben ausschließlich lokal im Browser
   (localStorage) – es wird nichts an einen Server gesendet.

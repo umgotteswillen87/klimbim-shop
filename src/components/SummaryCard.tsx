@@ -3,17 +3,24 @@ import {
   fmtKm,
   fmtDauer,
   berechneSumme,
+  type PersonProfil,
   type Trip,
 } from "@/lib/pendler";
 
-export default function SummaryCard({ trips }: { trips: Trip[] }) {
-  const s = berechneSumme(trips);
+export default function SummaryCard({
+  trips,
+  profile,
+}: {
+  trips: Trip[];
+  profile: PersonProfil[];
+}) {
+  const gesamt = berechneSumme(trips);
 
   const items = [
-    { label: "Arbeitstage", value: String(s.arbeitstage) },
-    { label: "Einfache Entfernung gesamt", value: `${fmtKm(s.summeEinfacheKm)} km` },
-    { label: "Gefahrene km gesamt", value: `${fmtKm(s.summeGefahreneKm)} km` },
-    { label: "Fahrzeit gesamt", value: fmtDauer(s.summeFahrzeitMin) },
+    { label: "Arbeitstage", value: String(gesamt.arbeitstage) },
+    { label: "Einfache Entfernung gesamt", value: `${fmtKm(gesamt.summeEinfacheKm)} km` },
+    { label: "Gefahrene km gesamt", value: `${fmtKm(gesamt.summeGefahreneKm)} km` },
+    { label: "Fahrzeit gesamt", value: fmtDauer(gesamt.summeFahrzeitMin) },
   ];
 
   return (
@@ -29,17 +36,40 @@ export default function SummaryCard({ trips }: { trips: Trip[] }) {
         ))}
       </div>
 
-      <div className="mt-5 flex flex-col gap-1 rounded-lg bg-accent px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Aufschlüsselung je Person */}
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {profile.map((p) => {
+          const s = berechneSumme(trips.filter((t) => t.personId === p.id));
+          return (
+            <div
+              key={p.id}
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3"
+            >
+              <div>
+                <div className="font-semibold">{p.name}</div>
+                <div className="text-xs text-muted-foreground">
+                  {s.arbeitstage} Tage · {fmtKm(s.summeGefahreneKm)} km gefahren
+                </div>
+              </div>
+              <div className="text-lg font-bold tabular-nums">
+                {fmtEuro(s.pauschale)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex flex-col gap-1 rounded-lg bg-accent px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="text-xs font-medium uppercase tracking-wide text-accent-foreground/80">
-            Pendlerpauschale (Entfernungspauschale)
+            Pendlerpauschale gesamt
           </div>
           <div className="text-xs text-accent-foreground/70">
             0,30 €/km bis 20 km · 0,38 €/km ab dem 21. km · je Arbeitstag
           </div>
         </div>
         <div className="text-2xl font-bold tabular-nums text-accent-foreground">
-          {fmtEuro(s.pauschale)}
+          {fmtEuro(gesamt.pauschale)}
         </div>
       </div>
     </div>
