@@ -69,7 +69,7 @@ export default function App() {
       );
       if (!ok) return;
     }
-    const tage = werktageZwischen(settings.startDatum, heuteISO());
+    const tage = werktageZwischen(settings.startDatum, settings.endDatum);
     setTrips((ts) => {
       const vorhanden = new Set(ts.map((t) => t.datum));
       const neu = tage

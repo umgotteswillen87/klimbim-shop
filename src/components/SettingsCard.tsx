@@ -1,5 +1,5 @@
 import type { Settings } from "@/lib/pendler";
-import { pauschaleProTag, fmtEuro } from "@/lib/pendler";
+import { pauschaleProTag, fmtEuro, WOHN_PRESETS } from "@/lib/pendler";
 
 interface Props {
   settings: Settings;
@@ -32,6 +32,23 @@ export default function SettingsCard({ settings, onChange }: Props) {
 
         <div>
           <label className={labelCls}>Wohnung (Von)</label>
+          <select
+            className={`${inputCls} mb-2`}
+            value={
+              WOHN_PRESETS.find((p) => p.adresse === settings.vonAdresse)
+                ?.adresse ?? ""
+            }
+            onChange={(e) => {
+              if (e.target.value) onChange({ vonAdresse: e.target.value });
+            }}
+          >
+            <option value="">– Wohnadresse auswählen –</option>
+            {WOHN_PRESETS.map((p) => (
+              <option key={p.adresse} value={p.adresse}>
+                {p.label} ({p.adresse})
+              </option>
+            ))}
+          </select>
           <input
             className={inputCls}
             value={settings.vonAdresse}
@@ -82,12 +99,21 @@ export default function SettingsCard({ settings, onChange }: Props) {
           />
         </div>
         <div>
-          <label className={labelCls}>Erster Arbeitstag (Beginn Zeitraum)</label>
+          <label className={labelCls}>Zeitraum von</label>
           <input
             type="date"
             className={inputCls}
             value={settings.startDatum}
             onChange={(e) => onChange({ startDatum: e.target.value })}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Zeitraum bis</label>
+          <input
+            type="date"
+            className={inputCls}
+            value={settings.endDatum}
+            onChange={(e) => onChange({ endDatum: e.target.value })}
           />
         </div>
       </div>

@@ -12,6 +12,7 @@ export const defaultSettings: Settings = {
   fahrzeitMin: 0,
   verkehrsmittel: "Pkw",
   startDatum: "2026-05-12",
+  endDatum: "2026-07-31",
 };
 
 export function ladeSettings(): Settings {

@@ -8,7 +8,14 @@ export interface Settings {
   fahrzeitMin: number; // Fahrzeit eine Richtung in Minuten
   verkehrsmittel: string;
   startDatum: string; // ISO "YYYY-MM-DD"
+  endDatum: string; // ISO "YYYY-MM-DD"
 }
+
+// Vorgegebene Wohnadressen zur schnellen Auswahl
+export const WOHN_PRESETS: { label: string; adresse: string }[] = [
+  { label: "Marcus Home", adresse: "Fliederhof 1, 04347 Leipzig" },
+  { label: "Steff Home", adresse: "Hildebrandstr. 45c, 04277 Leipzig" },
+];
 
 export interface Trip {
   id: string;
