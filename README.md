@@ -1,73 +1,51 @@
-# Welcome to your Lovable project
+# Pendler-Tracker – Fahrtenaufstellung für die Pendlerpauschale
 
-## Project info
+Eine kleine Web-App, mit der du deine täglichen Fahrten zur Arbeit erfasst und eine
+fertige Aufstellung für das Finanzamt (Pendlerpauschale / Entfernungspauschale)
+ausdrucken oder als PDF speichern kannst.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Was die App kann
 
-## How can I edit this code?
+- **Tägliche Fahrten erfassen**: Datum, Von/Nach, einfache Entfernung (km),
+  tatsächlich gefahrene km, Fahrzeit und Verkehrsmittel.
+- **Arbeitstage automatisch erzeugen**: Ab deinem ersten Arbeitstag (z. B. 12.05.)
+  bis heute werden alle Werktage (Mo–Fr) mit deinen Standardangaben angelegt.
+  Nicht gearbeitete Tage (Urlaub, Krankheit, Feiertage) löschst du einfach heraus.
+- **Pendlerpauschale-Berechnung** nach aktuellem Recht:
+  - 0,30 € je km für die ersten 20 km der einfachen Entfernung
+  - 0,38 € je km ab dem 21. km
+  - jeweils pro Arbeitstag
+- **Druckansicht fürs Finanzamt**: sauberes A4-Layout mit Kopfdaten, Tabelle,
+  Summen und Unterschriftszeile (Drucken → „Als PDF speichern").
+- **Export/Import**: CSV (für Excel) und JSON-Backup.
+- **Datenschutz**: Alle Daten bleiben ausschließlich lokal im Browser
+  (localStorage) – es wird nichts an einen Server gesendet.
 
-There are several ways of editing your application.
+## Bedienung
 
-**Use Lovable**
+1. Unter **„Meine Angaben"** Name, Wohnung, Arbeit, einfache Entfernung (km),
+   Fahrzeit und den ersten Arbeitstag eintragen.
+2. **„Arbeitstage automatisch erzeugen"** klicken – alle Werktage seit dem Startdatum
+   werden angelegt.
+3. In der Tabelle einzelne Tage anpassen oder löschen (z. B. Urlaub).
+4. **„Drucken / als PDF speichern"** klicken und das Dokument beim Finanzamt einreichen.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Lokal starten
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+bun install      # oder: npm install
+bun run dev      # oder: npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Build für die Veröffentlichung:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+bun run build
+```
 
-**Use GitHub Codespaces**
+## Technik
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Vite · React · TypeScript · Tailwind CSS
 
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+> Hinweis: Diese App ist eine Hilfe zur Dokumentation und ersetzt keine
+> Steuerberatung. Maßgeblich sind die geltenden steuerlichen Regelungen.
